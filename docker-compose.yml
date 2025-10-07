@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  smtp-relay:
+    build: .
+    image: kyocera-smtp-relay:latest
+    container_name: smtp-relay-kyocera
+    restart: unless-stopped
+    
+    ports:
+      - "25:25"
+    
+    environment:
+      # Configuración del servidor SMTP
+      - SMTP_HOST=0.0.0.0
+      - SMTP_PORT=25
+      
+      # Configuración de relay a Office 365
+      - RELAY_ENABLED=true
+      
+      # Para relay sin autenticación (usando MX)
+      - OFFICE365_HOST=agira-com-ar.mail.protection.outlook.com
+      - OFFICE365_PORT=25
+      - OFFICE365_USER=
+      - OFFICE365_PASSWORD=
+      
+      # OAuth2 (opcional - deshabilitado por defecto)
+      - USE_OAUTH2=false
+      # - MICROSOFT_CLIENT_ID=tu-client-id
+      # - MICROSOFT_CLIENT_SECRET=tu-client-secret
+      # - MICROSOFT_TENANT_ID=tu-tenant-id
+      
+      # Email del remitente
+      - SENDER_EMAIL=scanner@agira.com.ar
+      
+      # Nivel de logging
+      - LOG_LEVEL=INFO
+    
+    volumes:
+      # Logs persistentes
+      - ./logs:/app/logs
+      - ./config:/app/config
+    
+    # Red personalizada (opcional)
+    networks:
+      - smtp-network
+    
+    # Recursos límites (opcional)
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+    
+    # Logging de Docker
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  smtp-network:
+    driver: bridge
